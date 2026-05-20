@@ -36,3 +36,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# Resources
+/src/main/resources/Player
+/src/main/resources/Tile
