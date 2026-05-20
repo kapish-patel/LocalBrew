@@ -1,0 +1,11 @@
+{
+  "name": "grassDark",
+  "id": 0,
+  "textureURL": "/Tile/grassDark.png",
+  "isSolid": false,
+  "isTransparent": false,
+  "isAnimated": false,
+  "animationFramesURLS": [],
+  "walkSpeedModifier": 1.0,
+  "isFlammable": true
+}

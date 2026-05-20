@@ -2,10 +2,11 @@ package org.example;
 
 
 import javax.swing.JFrame;
+import java.io.IOException;
 
 public class Main {
 
-    public static void main(String[] args) {
+    public static void main(String[] args){
 
         JFrame window = new JFrame();
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -18,8 +19,6 @@ public class Main {
         window.pack();
         window.setLocationRelativeTo(null);
         window.setVisible(true);
-
         gamePanel.startGameThread(); // <-- start game loop
-
     }
 }

@@ -1,0 +1,11 @@
+{
+  "name": "grassLight",
+  "id": 1,
+  "textureURL": "/Tile/grassLight.png",
+  "isSolid": false,
+  "isTransparent": false,
+  "isAnimated": false,
+  "animationFramesURLS": [],
+  "walkSpeedModifier": 1.0,
+  "isFlammable": true
+}

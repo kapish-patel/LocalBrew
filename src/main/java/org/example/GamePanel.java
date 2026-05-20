@@ -1,62 +1,125 @@
 package org.example;
 
 import Entity.Player;
+import Entity.Tile.TileManager;
 
 import javax.swing.*;
 import java.awt.*;
 
 public class GamePanel extends JPanel implements Runnable {
 
+    // =========================
+    // FPS / TIMING
+    // =========================
+    final int FPS = 60;
+    final long SECOND = 1_000_000_000L;
 
-    final int FPS = 100;
+    // =========================
+    // ISO TILE SIZE
+    // =========================
     int originalTileSize = 16;
-    int scale = 3;
 
+    int scale = 2;
     int tileSize = originalTileSize * scale;
 
+    // =========================
+    // SCREEN SIZE
+    // =========================
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-    int width = (int) screenSize.getWidth();
-    int height = (int) screenSize.getHeight();
 
-    int maxScreenCols = width / tileSize;
-    int maxScreenRows = height / tileSize;
+    int screenWidth = (int) screenSize.getWidth();
+    int screenHeight = (int) screenSize.getHeight();
 
-    final int screenWidth = maxScreenCols * tileSize;
-    final int screenHeight = maxScreenRows * tileSize;
+    // =========================
+    // WORLD SIZE
+    // =========================
+    int worldCols = 50;
+    int worldRows = 25;
 
+    // =========================
+    // GAME OBJECTS
+    // =========================
     KeyHandler keyHandler = new KeyHandler();
-
-    Player player = new Player(this, keyHandler);
-
+    Player player = new Player(keyHandler);
+    TileManager tileManager;
     Thread gameThread;
 
+    // =========================
+    // CONSTRUCTOR
+    // =========================
     public GamePanel() {
-        this.setPreferredSize(new Dimension(screenWidth, screenHeight));
-        this.setBackground(Color.white);
-        this.addKeyListener(keyHandler);
+
+        this.setPreferredSize(screenSize);
+        this.setBackground(Color.BLACK);
         this.setFocusable(true);
+        this.addKeyListener(keyHandler);
+
+        tileManager = new TileManager();
     }
 
-    public void startGameThread(){
+    // =========================
+    // GAME LOOP
+    // =========================
+    public void startGameThread() {
         gameThread = new Thread(this);
         gameThread.start();
     }
 
     @Override
     public void run() {
-        update();
-        repaint();
+
+        double drawInterval = (double) SECOND / FPS;
+        double delta = 0;
+
+        long lastTime = System.nanoTime();
+        long currentTime;
+
+        while (gameThread != null) {
+
+            currentTime = System.nanoTime();
+            delta += (currentTime - lastTime) / drawInterval;
+            lastTime = currentTime;
+
+            if (delta >= 1) {
+                update();
+                repaint();
+                delta--;
+            }
+        }
     }
 
+    // =========================
+    // UPDATE
+    // =========================
     private void update() {
         player.update();
     }
 
-    public void paintComponent(Graphics graphics){
+    // =========================
+    // RENDER
+    // =========================
+    @Override
+    public void paintComponent(Graphics graphics) {
+
         super.paintComponent(graphics);
         Graphics2D graphics2D = (Graphics2D) graphics;
-        graphics2D.setColor(Color.RED);
-        graphics2D.fillRect(100, 100, tileSize, tileSize); graphics2D.dispose();
+//        drawGrid(graphics2D);
+        tileManager.print(graphics2D, tileSize, worldCols, worldRows);
+        player.print(graphics2D, tileSize);
         graphics2D.dispose();
+    }
+
+    // =========================
+    // GRID DEBUG
+    // =========================
+    private void drawGrid(Graphics2D graphics2D) {
+        graphics2D.setColor(Color.LIGHT_GRAY);
+
+        for (int i = 0; i < worldRows; i++) {
+            graphics2D.drawLine(i * tileSize, 0, i * tileSize, screenHeight);
+        }
+        for (int j = 0; j < worldCols; j++) {
+            graphics2D.drawLine(0, j * tileSize, screenWidth, j * tileSize);
+        }
     }
 }
